@@ -1,15 +1,15 @@
 [*]
-[*] GTKWave Analyzer v3.4.0 (w)1999-2022 BSI
-[*] Sun Dec 14 01:57:59 2025
+[*] GTKWave Analyzer v4.0.0-prealpha (8ba24ab+) (w)1999-2022 BSI
+[*] Sun Dec 13 20:52:47 2026
 [*]
-[dumpfile] "/Users/dhunter/src/mister/Test_V810_MiSTer/rtl/v810/tb/inex_tb.vcd"
-[dumpfile_mtime] "Sun Dec 14 01:55:54 2025"
-[dumpfile_size] 2074545
-[savefile] "/Users/dhunter/src/mister/Test_V810_MiSTer/rtl/v810/tb/inex_tb.gtkw"
-[timestart] 0
+[dumpfile] "/Users/dhunter/src/mister/PCFX_MiSTer/rtl/v810/tb/inex_tb.vcd"
+[dumpfile_mtime] "Sun Dec 13 20:40:38 2026"
+[dumpfile_size] 30304851
+[savefile] "/Users/dhunter/src/mister/PCFX_MiSTer/rtl/v810/tb/inex_tb.gtkw"
+[timestart] 801
 [size] 1333 600
 [pos] -1 -1
-*-15.278384 153280 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+*-8.107955 1400 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 [markername] AA
 [markername] BB
 [markername] CC
@@ -44,6 +44,12 @@
 [signals_width] 283
 [sst_expanded] 1
 [sst_vpaned_height] 159
+@24
+inex_tb.imem_ws[31:0]
+inex_tb.imem_dw[31:0]
+@420
+inex_tb.dmem_ws
+inex_tb.dmem_dw
 @c00200
 -mem
 @800200
@@ -102,6 +108,7 @@ inex_tb.dut.mem.SZRQn
 @28
 inex_tb.dut.eu.RESn
 inex_tb.dut.eu.CLK
+inex_tb.dut.eu.CE
 @22
 inex_tb.dut.eu.IA[31:0]
 inex_tb.dut.eu.ID[31:0]
@@ -143,7 +150,9 @@ inex_tb.dut.inex.HA[31:0]
 inex_tb.dut.inex.ACK
 inex_tb.dut.inex.resp
 inex_tb.dut.inex.nmip
+@29
 inex_tb.dut.inex.intp
+@28
 inex_tb.dut.inex.resf
 inex_tb.dut.inex.nmif
 inex_tb.dut.inex.intf
@@ -159,16 +168,55 @@ inex_tb.dut.sr.eipsw[31:0]
 inex_tb.dut.sr.fepc[31:0]
 inex_tb.dut.sr.fepsw[31:0]
 inex_tb.dut.sr.ecr[31:0]
-@23
+@c00022
 inex_tb.dut.sr.psw[31:0]
+@28
+(0)inex_tb.dut.sr.psw[31:0]
+(1)inex_tb.dut.sr.psw[31:0]
+(2)inex_tb.dut.sr.psw[31:0]
+(3)inex_tb.dut.sr.psw[31:0]
+(4)inex_tb.dut.sr.psw[31:0]
+(5)inex_tb.dut.sr.psw[31:0]
+(6)inex_tb.dut.sr.psw[31:0]
+(7)inex_tb.dut.sr.psw[31:0]
+(8)inex_tb.dut.sr.psw[31:0]
+(9)inex_tb.dut.sr.psw[31:0]
+(10)inex_tb.dut.sr.psw[31:0]
+(11)inex_tb.dut.sr.psw[31:0]
+(12)inex_tb.dut.sr.psw[31:0]
+(13)inex_tb.dut.sr.psw[31:0]
+(14)inex_tb.dut.sr.psw[31:0]
+(15)inex_tb.dut.sr.psw[31:0]
+(16)inex_tb.dut.sr.psw[31:0]
+(17)inex_tb.dut.sr.psw[31:0]
+(18)inex_tb.dut.sr.psw[31:0]
+(19)inex_tb.dut.sr.psw[31:0]
+(20)inex_tb.dut.sr.psw[31:0]
+(21)inex_tb.dut.sr.psw[31:0]
+(22)inex_tb.dut.sr.psw[31:0]
+(23)inex_tb.dut.sr.psw[31:0]
+(24)inex_tb.dut.sr.psw[31:0]
+(25)inex_tb.dut.sr.psw[31:0]
+(26)inex_tb.dut.sr.psw[31:0]
+(27)inex_tb.dut.sr.psw[31:0]
+(28)inex_tb.dut.sr.psw[31:0]
+(29)inex_tb.dut.sr.psw[31:0]
+(30)inex_tb.dut.sr.psw[31:0]
+(31)inex_tb.dut.sr.psw[31:0]
+@1401200
+-group_end
 @22
-inex_tb.dut.sr.chcw[31:0]
+inex_tb.dut.icache.chcw[31:0]
 @28
 inex_tb.dut.eu.halted
 inex_tb.dut.sr.ECR_SET_EICC
 inex_tb.dut.sr.ECR_SET_FECC
 @22
 inex_tb.dut.sr.PSW_SET[31:0]
+inex_tb.dut.sr.WA[4:0]
+inex_tb.dut.sr.WD[31:0]
+@28
+inex_tb.dut.sr.WE
 @1000200
 -sysreg
 @800200
@@ -198,6 +246,7 @@ inex_tb.dut.eu.ir[31:0]
 @28
 inex_tb.dut.eu.ir_valid
 inex_tb.dut.eu.if_exc
+inex_tb.dut.eu.if_exc_cur_pc
 inex_tb.dut.eu.if_exc_done
 inex_tb.dut.eu.resh
 @1000200
@@ -270,7 +319,7 @@ inex_tb.dut.eu.ex_flush
 @22
 inex_tb.dut.eu.idex_pc[31:0]
 inex_tb.dut.eu.idex_ir[31:0]
-inex_tb.dut.eu.idex_ctl[48:0]
+inex_tb.dut.eu.idex_ctl[60:0]
 @28
 inex_tb.dut.eu.idex_exc
 @22
@@ -308,7 +357,7 @@ inex_tb.dut.eu.exma_alu_out[31:0]
 inex_tb.dut.eu.exma_alu_fl[3:0]
 @22
 inex_tb.dut.eu.exma_sr_rd[31:0]
-inex_tb.dut.eu.exma_ctl[20:0]
+inex_tb.dut.eu.exma_ctl[23:0]
 inex_tb.dut.eu.ma_di[31:0]
 inex_tb.dut.eu.ma_do[31:0]
 @28

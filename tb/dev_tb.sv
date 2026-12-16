@@ -45,6 +45,7 @@ wire [3:0]      inex_iel;
 wire [15:0]     inex_cc;
 wire [31:0]     inex_ha;
 wire            inex_ack;
+psw_t           inex_psw_l;
 
 wire [4:0]      sr_ra, sr_wa;
 wire [31:0]     sr_rd, sr_wd;
@@ -88,6 +89,7 @@ v810_exec dut
    .INEX_IEL(inex_iel),
    .INEX_HA(inex_ha),
    .INEX_ACK(inex_ack),
+   .INEX_PSW_L(inex_psw_l),
 
    .IA(dut_ia),
    .ID(dut_id),
@@ -126,6 +128,7 @@ v810_inex dut_inex
    .CE(ce),
 
    .PSW(psw),
+   .PSW_L(inex_psw_l),
 
    .INT('0),
    .INTVn('1),

@@ -45,6 +45,7 @@ wire            inex_np;
 wire [3:0]      inex_iel;
 wire [31:0]     inex_ha;
 wire            inex_ack;
+psw_t           inex_psw_l;
 
 wire [31:0]     euia;
 wire [31:0]     euid;
@@ -78,6 +79,7 @@ v810_inex inex
    .CE(CE),
 
    .PSW(psw),
+   .PSW_L(inex_psw_l),
 
    .INT(INT),
    .INTVn(INTVn),
@@ -110,6 +112,7 @@ v810_exec eu
    .INEX_IEL(inex_iel),
    .INEX_HA(inex_ha),
    .INEX_ACK(inex_ack),
+   .INEX_PSW_L(inex_psw_l),
 
    .IA(euia),
    .ID(euid),
