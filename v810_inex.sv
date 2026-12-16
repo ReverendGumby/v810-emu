@@ -12,7 +12,8 @@ module v810_inex
    input         CLK,
    input         CE, // global clock enable
 
-   input         psw_t PSW, // Processor Status Word
+   input         psw_t PSW, // Processor Status Word (live)
+   output        psw_t PSW_L, // Processor Status Word (latched)
 
    input         INT, // Interrupt
    input [3:0]   INTVn, // Interrupt Level
@@ -36,11 +37,14 @@ logic           resp, nmip, intp, adtrp, eup; // pending
 logic           resc, nmic, intc, adtrc, euc; // clear flag
 logic           resf, nmif, intf, adtrf, euf; // flag (active)
 logic [3:0]     intv;
+logic           intp_d;
+logic [3:0]     intv_d;
 logic [15:0]    eucc;
 logic [15:0]    cc, cc_d;
 logic           np, np_d;
 logic [3:0]     iel, iel_d;
 logic [31:0]    ha, ha_d;
+psw_t           psw_l_d;
 
 always @(posedge CLK) if (CE) begin
     resn_d <= RESn;
@@ -72,21 +76,29 @@ wire intr = inte & intl & inti;
 
 // The interrupt request and level are latched on detection and held
 // while the PSW test is true.
-always @(posedge CLK) if (CE) begin
+always @* begin
+    intp = intp_d;
+    intv = intv_d;
+
     if (~RESn) begin
-        intp <= '0;
-        intv <= '0;
+        intp = '0;
+        intv = '0;
     end
     else begin
         if (~intp & intr) begin
-            intp <= '1;
-            intv <= ~INTVn;
+            intp = '1;
+            intv = ~INTVn;
         end
         else if (intp & ~inte) begin
-            intp <= '0;
-            intv <= '0;
+            intp = '0;
+            intv = '0;
         end
     end
+end
+
+always @(posedge CLK) if (CE) begin
+    intp_d <= intp;
+    intv_d <= intv;
 end
 
 assign intf = intp;
@@ -163,12 +175,14 @@ always @(posedge CLK) if (CE) begin
         np_d <= '0;
         iel_d <= '0;
         ha_d <= '0;
+        psw_l_d <= '0;
     end
-    else if (IF & ACK) begin
+    else if (ACK) begin
         cc_d <= cc;
         np_d <= np;
         iel_d <= iel;
         ha_d <= ha;
+        psw_l_d <= PSW;
     end
 end
 
@@ -176,5 +190,6 @@ assign CC = cc_d;
 assign NP = np_d;
 assign IEL = iel_d;
 assign HA = ha_d;
+assign PSW_L = psw_l_d;
 
 endmodule

@@ -30,6 +30,7 @@ module v810_exec
    input [3:0]   INEX_IEL, // Maskable int. enable level (for PSW.I)
    input [31:0]  INEX_HA, // Handler Address
    output        INEX_ACK, // execution unit acknowledge
+   input         psw_t INEX_PSW_L, // Processor Status Word (latched)
 
    // Instruction bus
    output [31:0] IA,
@@ -213,6 +214,7 @@ typedef struct packed {
 logic [31:0]    ifid_pc;
 logic [31:0]    ifid_ir;
 logic           ifid_exc;
+logic           ifid_pc_set;
 
 // ID/EX
 logic [31:0]    idex_pc;
@@ -256,7 +258,8 @@ logic           if_ins32_fetch_hi;
 wand            if_fetch_en;
 logic           if_exc;
 logic           if_exc_done;
-logic           if_exc_cur_pc;  // do not inc. PC for this exception
+wor             if_hold_pc;
+wor             if_no_hold_pc;
 
 assign if_fetch_en = ~halted;
 
@@ -486,26 +489,30 @@ assign if_fetch_en = ~(ir_valid & if_stall);
 //////////////////////////////////////////////////////////////////////
 // Interrupt / Exception Ingress
 
-assign if_exc = INEX_IF & ~if_flush;
+assign if_exc = INEX_IF/* & ~if_flush*/;
 
 always @(posedge CLK) if (CE) begin
     resh <= (resh | ~RESn) & ~if_exc_done;
 end
 
-//assign if_stall = ifid_exc & ~if_exc_done;
+wire if_exc_ack = (if_exc & ~ifid_exc) & ~if_flush;
+
+assign INEX_ACK = if_exc_ack;
 
 //////////////////////////////////////////////////////////////////////
 // IF/ID pipeline register
 
+assign if_hold_pc = if_stall;
+
 always @(posedge CLK) if (CE) begin
+    if (~RESn | ~if_hold_pc | if_no_hold_pc)
+        ifid_pc <= pc;
     if (~RESn | ~if_stall) begin
-        if (~if_exc_cur_pc)
-            ifid_pc <= pc;
         ifid_ir <= ir;
-        ifid_exc <= if_exc;
+        ifid_exc <= (ifid_exc | if_exc) & ~(if_exc_done | ~RESn);
+        ifid_pc_set <= if_pc_set;
     end
 end
-
 
 //////////////////////////////////////////////////////////////////////
 // ID - Instruction Decode / Register Fetch stage
@@ -545,23 +552,25 @@ always @* begin
         // Exception processing
         case (id_ccnt)
             'd0: begin
-                id_ctl_ex.ALUSrc1 = ALUSRC1_PC;
-                id_ctl_ex.ALUOp = ALUOP_MOV;
                 id_ctl_ex.AckExcept = '1;
-                id_ctl_ma.SRSelWrite = sr_sel_t'(PSW.ep ? SRSEL_FEPC : SRSEL_EIPC);
-                id_ctl_ma.SRWrite = '1;
+                id_exc_set_ecr = '1;
                 id_ctl_ex.Extend = '1;
             end
             'd1: begin
-                id_ctl_ex.ALUSrc1 = ALUSRC1_SR_RD;
+                // If a new PC from branch was incoming, it is latched now
+                id_ctl_ex.ALUSrc1 = ALUSRC1_PC;
                 id_ctl_ex.ALUOp = ALUOP_MOV;
-                id_ctl_ex.SRSelRead = SRSEL_PSW;
-                id_ctl_ma.SRSelWrite = sr_sel_t'(PSW.ep ? SRSEL_FEPSW : SRSEL_EIPSW);
+                id_ctl_ma.SRSelWrite = sr_sel_t'(INEX_PSW_L.ep ? SRSEL_FEPC : SRSEL_EIPC);
                 id_ctl_ma.SRWrite = '1;
                 id_ctl_ex.Extend = '1;
             end
             'd2: begin
-                id_exc_set_ecr = '1;
+                // PSW from MA stage is latched now
+                id_ctl_ex.ALUSrc1 = ALUSRC1_SR_RD;
+                id_ctl_ex.ALUOp = ALUOP_MOV;
+                id_ctl_ex.SRSelRead = SRSEL_PSW;
+                id_ctl_ma.SRSelWrite = sr_sel_t'(INEX_PSW_L.ep ? SRSEL_FEPSW : SRSEL_EIPSW);
+                id_ctl_ma.SRWrite = '1;
                 id_ctl_ex.Extend = '1;
             end
             'd3: begin
@@ -1065,6 +1074,7 @@ end
 
 // Decoded an invalid (or unimplemented) instruction
 wire id_invalid_ins = id_invalid & ~(id_stall | id_flush);
+assign if_hold_pc = id_invalid;
 
 assign if_stall = id_ctl_ex.Extend & ~(id_stall | id_flush);
 
@@ -1102,8 +1112,8 @@ assign INEX_ADTRF = '0; // TODO
 // Exception handling
 
 wire id_exc_set_ecr_go = id_exc_set_ecr & ~(id_stall | id_flush);
-assign ECR_SET_EICC = id_exc_set_ecr_go & (resh | ~INEX_NP) & (~PSW.ep & ~PSW.np);
-assign ECR_SET_FECC = id_exc_set_ecr_go & ((~resh & INEX_NP) | (PSW.ep & ~PSW.np));
+assign ECR_SET_EICC = id_exc_set_ecr_go & (resh | ~INEX_NP) & (~INEX_PSW_L.ep & ~INEX_PSW_L.np);
+assign ECR_SET_FECC = id_exc_set_ecr_go & ((~resh & INEX_NP) | (INEX_PSW_L.ep & ~INEX_PSW_L.np));
 
 wire id_exc_set_psw_go = id_exc_set_psw & ~(id_stall | id_flush);
 assign PSW_RESET.id = '0;
@@ -1118,7 +1128,7 @@ assign PSW_SET.np = id_exc_set_psw_go & INEX_NP;
 assign PSW_SET.i = {4{PSW_SET.ep}} & INEX_IEL;
 
 assign ex_euf = ~(id_stall | id_flush) & (id_trap | id_invalid);
-assign if_exc_cur_pc = ex_euf & ~id_trap;
+assign if_no_hold_pc = ifid_exc & ifid_pc_set;
 assign if_exc_done = ifid_exc & id_done;
 
 //////////////////////////////////////////////////////////////////////
@@ -1546,9 +1556,6 @@ end
 
 // Avoid an IF fetch happening post-HALT.
 assign if_stall = idex_ctl.ex.Halt;
-
-// Start of exception execution
-assign INEX_ACK = idex_ctl.ex.AckExcept;
 
 
 //////////////////////////////////////////////////////////////////////

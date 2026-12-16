@@ -1,8 +1,16 @@
 @0
 
+4021 // MOV #1, r1
+4022 // MOV #2, r1
+4023 // MOV #3, r1
+4024 // MOV #4, r1
+
 7005 // LDSR r0, PSW    // Clear PSW.NP
 // If an NMI interrupt was pending, it will happen now.
 
+4025 // MOV #5, r1
+4026 // MOV #6, r1
+4027 // MOV #7, r1
 8A00 // BR .+0      // It's a trap!
 
 @700 // FFFF_FE00: INT 0
