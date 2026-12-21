@@ -609,8 +609,11 @@ always @* begin
                     id_ctl_wb.RegWrite = '1;
                     if (id_ctl_ex.ALUOp != ALUOP_MOV) begin
                         id_ctl_ma.FlagMask = '1;
-                        id_ctl_ma.FlagMask.Carry = (id_ctl_ex.ALUOp == ALUOP_ADD)
-                            | (id_ctl_ex.ALUOp == ALUOP_SUB);
+                        id_ctl_ma.FlagMask.Carry =
+                            ~((id_ctl_ex.ALUOp == ALUOP_OR) |
+                              (id_ctl_ex.ALUOp == ALUOP_AND) |
+                              (id_ctl_ex.ALUOp == ALUOP_XOR) |
+                              (id_ctl_ex.ALUOp == ALUOP_NOT));
                     end
                 end
             6'b000_110:             // JMP
@@ -969,6 +972,7 @@ always @* begin
                         id_ctl_wb.RegWrite = '1;
                         id_ctl_ma.FlagMask = '1;
                         id_ctl_ma.FlagMask.Carry = '0;
+                        id_ctl_ma.FlagMask.Over = '1; // 0 -> Over
                     end
             6'b101_010:             // JR
                 begin

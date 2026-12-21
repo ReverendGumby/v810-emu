@@ -432,6 +432,14 @@ task test_alu2;
     assert(dut.rf.rmem[15] == 32'h0);
 endtask
 
+task test_alu3;
+    imem.load_hex16("dev_imem_alu3.hex");
+    start_test;
+    end_test;
+
+    assert(dut.rf.rmem[15] == 32'h0);
+endtask
+
 task test_ldst0;
     imem.load_hex16("dev_imem_ldst0.hex");
     dmem.load_hex("dev_dmem_ldst0.hex");
@@ -778,6 +786,7 @@ task test_all;
     test_jal2;
     test_alu1;
     test_alu2;
+    test_alu3;
     test_ldst1;
     test_ldst2;
     test_ldsr0;
